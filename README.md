@@ -12,14 +12,21 @@
 </p>
 
 <p align="center">
+  <img src="assets/desktop.png" alt="ScratchOS Modern GUI" width="750" />
+  <br/>
+  <em>ScratchOS v0.2 Minimalist Arayüzü: Üst Ada (Top Island) ve Yüzen Beyaz & Sarı Dock (Floating Dock)</em>
+</p>
+
+<p align="center">
   <strong>ScratchOS</strong>, x86 (IA-32) mimarisi üzerinde çalışan; donanım seviyesinden kullanıcı modu (Ring 3) uygulamalarına kadar tüm alt bileşenleri sıfırdan geliştirilmiş <strong>monolitik (monolithic) bir işletim sistemi çekirdeğidir</strong>.
 </p>
 
-Proje; önyükleme mekanizmalarından sanal bellek yönetimine, aygıt sürücülerinden preemptive multitasking zamanlayıcıya, VFS dosya sistemlerinden tam yığın TCP/IP ağ protokolüne ve grafik arayüze (GUI) kadar modern işletim sistemi tasarım prensiplerini pratik ve optimize edilmiş bir mimariyle sunar.
+Proje; önyükleme mekanizmalarından sanal bellek yönetimine, aygıt sürücülerinden preemptive multitasking zamanlayıcıya, VFS dosya sistemlerinden tam yığın TCP/IP ağ protokolüne ve özel minimalist grafik arayüze (GUI) kadar modern işletim sistemi tasarım prensiplerini pratik ve optimize edilmiş bir mimariyle sunar.
 
 ---
 
 ## İçindekiler
+- [Ekran Görüntüsü](#ekran-görüntüsü)
 - [Temel Mimari Özellikleri](#temel-mimari-özellikleri)
 - [Çekirdek Alt Sistemleri](#çekirdek-alt-sistemleri)
   - [1. Önyükleme ve Düşük Seviye Çekirdek (Core)](#1-önyükleme-ve-düşük-seviye-çekirdek-core)
@@ -28,7 +35,7 @@ Proje; önyükleme mekanizmalarından sanal bellek yönetimine, aygıt sürücü
   - [4. Sanal Dosya Sistemi ve Depolama (VFS & FS)](#4-sanal-dosya-sistemi-ve-depolama-vfs--fs)
   - [5. Ağ Protokol Yığını (Networking Stack)](#5-ağ-protokol-yığını-networking-stack)
   - [6. Donanım ve Aygıt Sürücüleri (Drivers)](#6-donanım-ve-aygıt-sürücüleri-drivers)
-  - [7. Kullanıcı Arayüzü ve Kabuk (lash & GUI)](#7-kullanıcı-arayüzü-ve-kabuk-lash--gui)
+  - [7. Kullanıcı Arayüzü, Kabuk ve Masaüstü (lash & GUI)](#7-kullanıcı-arayüzü-kabuk-ve-masaüstü-lash--gui)
 - [Kullanıcı Alanı (Userland) ve ELF Desteği](#kullanıcı-alanı-userland-ve-elf-desteği)
 - [Sistem Gereksinimleri](#sistem-gereksinimleri)
 - [Derleme ve Çalıştırma](#derleme-ve-çalıştırma)
@@ -121,15 +128,31 @@ Proje; önyükleme mekanizmalarından sanal bellek yönetimine, aygıt sürücü
 * **Ses (AC97 - `ac97.c`):** PCI AC97 ses denetleyicisi başlatma ve Bus Master DMA üzerinden 16-bit PCM ses sinyali çalma (örneğin `beep` testi).
 * **Zamanlayıcı (PIT - `timer.c`):** Intel 8254 Programmable Interval Timer çipini 100 Hz (her 10 ms bir kesme) çalışma frekansında sürme; sistem çalışma süresi (uptime) ve zaman aşımı hesaplama.
 
-### 7. Kullanıcı Arayüzü ve Kabuk (lash & GUI)
+### 7. Kullanıcı Arayüzü, Kabuk ve Masaüstü (lash & GUI)
 * **lash (Lanier's Shell - `shell.c`):**
   - Dosya ve dizin yönetimi komutları (`ls`, `cd`, `mkdir`, `touch`, `cat`, `rm`, `rmdir`).
   - Komut geçmişi (Yukarı/Aşağı ok tuşlarıyla önceki 10 komuta erişim).
   - Sistem analiz araçları (`mem`, `pci`, `uptime`, `ticks`).
   - ELF program yürütücü (`exec`).
-* **Grafik Arayüz (GUI - `gui.c`):**
-  - Masaüstü görünümü ve dinamik fare imleci renderı.
-  - Grafik moduna geçiş (`vinit`) ve metin konsoluna geri dönüş (`tui` / `exit_gui`).
+* **Minimalist Grafik Masaüstü Ortamı (GUI - `gui.c`):**
+  - **Üst Kapsül Ada (Top Island / Dynamic Pill):** Ekranın üst ortasında yüzen şık ada paneli; gerçek zamanlı donanım saati (`HH:MM:SS`), sarı dikey ayırıcı ve anlık PMM fiziksel RAM kullanımı (`Mem: XXMB`) + mini doluluk göstergesi.
+  - **Alt Yüzen Dock (Floating White & Yellow Dock):** Ekranın alt kısmında asılı duran beyaz gövdeli, sarı aksanlı dock.
+    - **Sol `S` / Şimşek Butonu:** Tıklandığında minimalist beyaz & sarı açılır uygulama menüsünü (App Launcher) açar.
+    - **Uygulama İkonları:** `Terminal`, `Files`, `Notepad`, `Calc`, `Network`, `SysInfo`. Açık pencereler için alt sarı aktiflik göstergesi.
+    - **Hızlı Güç Kontrolleri:** Tek tıkla donanımsal yeniden başlatma (`Rst`) ve sistemi kapatma (`Off`).
+  - **Pencere Yöneticisi:**
+    - Saf beyaz gövde ve açık ipeksi başlık çubuğu.
+    - Aktif pencere odaklandığında başlığın altında belirgin **ScratchOS sarısı (2px)** vurgu çizgisi.
+    - Sarı küçültme (`-`) ve mercan kırmızı kapatma (`x`) butonları.
+    - Başlık çubuğundan pürüzsüz taşıma (drag & drop), Z-index derinlik yönetimi ve minimize/restore desteği.
+  - **Dahili GUI Uygulamaları:**
+    - **Grafiksel Terminal:** Komut çalıştırma, `clear` desteği ve dikey kaydırma çubuğu.
+    - **Dosya Yöneticisi:** Dizin gezintisi, klasör hiyerarşisi, dosya boyutları ve çift tıklamayla dosya açma.
+    - **Not Defteri:** VFS üzerinden `/not.txt` ve diğer dosyaları açma, düzenleme, kaydetme ve temizleme.
+    - **Hesap Makinesi:** 4 işlem, temizleme (`C`) ve dijital gösterge.
+    - **Ağ Durumu:** IP adresi, varsayılan ağ geçidi, DNS, NIC sürücüsü (RTL8139/E1000) ve desteklenen protokol dökümü.
+    - **Sistem Bilgisi:** Kernel sürümü, çalışma süresi (Uptime), PMM bellek kullanım grafiği ve dosya sistemi durumu.
+  - **Geçiş:** Kabuktan `vinit` ile grafik moduna geçiş, istenildiğinde metin moduna dönüş.
 
 ---
 
@@ -278,7 +301,7 @@ ScratchOS/
 - [x] Çekirdek İçi Tam Durumlu TCP/IP Yığını ve BSD Soket API
 - [x] ELF32 Uygulama Yükleyici ve Kullanıcı Modu (Ring 3) İzolasyonu
 - [x] VBE Framebuffer Grafik Masaüstü & Fare Desteği
-- [ ] Gelişmiş GUI Pencere Yöneticisi ve Olay Kuyruğu
+- [x] Gelişmiş GUI Pencere Yöneticisi, Floating Dock, Dynamic Island ve Dahili Uygulamalar
 - [ ] Uygulama Düzeyi HTTP ve DNS Protokolleri
 - [ ] USB Kontrolcü Desteği (xHCI/EHCI)
 
