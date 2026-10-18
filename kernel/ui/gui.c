@@ -709,49 +709,49 @@ void gui_on_mouse_event(int x, int y, int buttons, int scroll) {
     if (left_click) {
         // 1. Başlat Menüsü Açık ise Menü Tıklamalarını Yakala
         if (start_menu_open) {
-            // Popup menü alanı: x: 4..174, y: 320..568
-            if (x >= 4 && x <= 174 && y >= 320 && y <= 568) {
-                if (y >= 350) {
-                    int item_idx = (y - 350) / 27;
+            // Popup menü alanı: x: 80..280, y: 285..535
+            if (x >= 80 && x <= 280 && y >= 285 && y <= 535) {
+                if (y >= 316) {
+                    int item_idx = (y - 316) / 27;
                     start_menu_open = 0; // Menüyü kapat
                     if (item_idx == 0) { // Terminal
                         if (!term_window || !term_window->active) {
-                            term_window = gui_create_window("Terminal", 100, 80, 520, 360, 0x00000000);
+                            term_window = gui_create_window("Terminal", 110, 60, 520, 360, 0x00000000);
                             gui_term_init(term_window);
                         } else {
                             gui_restore_window(term_window);
                         }
                     } else if (item_idx == 1) { // Dosya Yoneticisi
                         if (!fm_window || !fm_window->active) {
-                            fm_window = gui_create_window("Dosya Yoneticisi", 180, 80, 480, 340, 0x003498DB);
+                            fm_window = gui_create_window("Dosya Yoneticisi", 160, 70, 480, 340, 0x003498DB);
                             gui_fm_init(fm_window);
                         } else {
                             gui_restore_window(fm_window);
                         }
                     } else if (item_idx == 2) { // Not Defteri
                         if (!notepad_window || !notepad_window->active) {
-                            notepad_window = gui_create_window("Not Defteri", 220, 100, 480, 360, 0x008E44AD);
+                            notepad_window = gui_create_window("Not Defteri", 200, 80, 480, 360, 0x008E44AD);
                             gui_notepad_init(notepad_window, "/not.txt");
                         } else {
                             gui_restore_window(notepad_window);
                         }
                     } else if (item_idx == 3) { // Sistem Bilgisi
                         if (!sysinfo_window || !sysinfo_window->active) {
-                            sysinfo_window = gui_create_window("Sistem Bilgisi", 200, 120, 420, 260, 0x0016A085);
+                            sysinfo_window = gui_create_window("Sistem Bilgisi", 180, 90, 420, 260, 0x0016A085);
                             gui_sysinfo_init(sysinfo_window);
                         } else {
                             gui_restore_window(sysinfo_window);
                         }
                     } else if (item_idx == 4) { // Ag Durumu
                         if (!net_window || !net_window->active) {
-                            net_window = gui_create_window("Ag Durumu", 240, 130, 400, 240, 0x002ED573);
+                            net_window = gui_create_window("Ag Durumu", 220, 100, 400, 240, 0x002ED573);
                             gui_net_init(net_window);
                         } else {
                             gui_restore_window(net_window);
                         }
                     } else if (item_idx == 5) { // Hesap Makinesi
                         if (!calc_window || !calc_window->active) {
-                            calc_window = gui_create_window("Hesap Makinesi", 260, 100, 240, 290, 0x00E67E22);
+                            calc_window = gui_create_window("Hesap Makinesi", 250, 85, 240, 290, 0x00E67E22);
                             gui_calc_init(calc_window);
                         } else {
                             gui_restore_window(calc_window);
@@ -764,128 +764,137 @@ void gui_on_mouse_event(int x, int y, int buttons, int scroll) {
                 }
                 last_buttons = buttons;
                 return;
-            } else if (!(x >= 4 && x <= 99 && y >= 568)) {
+            } else if (!(x >= 90 && x <= 136 && y >= 547 && y <= 583)) {
                 // Menü dışına tıklandı, menüyü kapat
                 start_menu_open = 0;
             }
         }
 
-        // 2. Alt Görev Çubuğuna mı (Taskbar: y >= 568) tıklandı?
-        if (y >= 568) {
-            // [ScratchOS] Başlat Butonu (x: 4..99)
-            if (x >= 4 && x <= 99) {
+        // 2. Alt Yüzen Dock (Floating Dock: x: 80..720, y: 542..588) Tıklamaları
+        if (x >= 80 && x <= 720 && y >= 542 && y <= 588) {
+            // Şimşek / ScratchOS Butonu (x: 90..136)
+            if (x >= 90 && x <= 136) {
                 gui_toggle_start_menu();
                 last_buttons = buttons;
                 return;
             }
 
-            // Sekmelere mi tıklandı? (x: 105..580)
-            int tab_x = 105;
-            window_t *w_tab = window_list_head;
-            while (w_tab && tab_x < 580) {
-                if (w_tab->active) {
-                    if (x >= tab_x && x < tab_x + 105) {
-                        if (w_tab->minimized) {
-                            gui_restore_window(w_tab);
-                        } else if (w_tab == window_list_tail) {
-                            // Zaten en öndeyse minimize et
-                            gui_minimize_window(w_tab);
+            // Dock İçi 6 Uygulama İkonu (x: 160'tan itibaren her biri 75px)
+            for (int i = 0; i < 6; i++) {
+                int ax = 162 + (i * 75);
+                if (x >= ax && x < ax + 75) {
+                    if (i == 0) { // Terminal
+                        if (!term_window || !term_window->active) {
+                            term_window = gui_create_window("Terminal", 110, 60, 520, 360, 0x00000000);
+                            gui_term_init(term_window);
+                        } else if (term_window->minimized) {
+                            gui_restore_window(term_window);
+                        } else if (term_window == window_list_tail) {
+                            gui_minimize_window(term_window);
                         } else {
-                            gui_bring_to_front(w_tab);
+                            gui_bring_to_front(term_window);
                         }
-                        last_buttons = buttons;
-                        return;
+                    } else if (i == 1) { // Files
+                        if (!fm_window || !fm_window->active) {
+                            fm_window = gui_create_window("Dosya Yoneticisi", 160, 70, 480, 340, 0x003498DB);
+                            gui_fm_init(fm_window);
+                        } else if (fm_window->minimized) {
+                            gui_restore_window(fm_window);
+                        } else if (fm_window == window_list_tail) {
+                            gui_minimize_window(fm_window);
+                        } else {
+                            gui_bring_to_front(fm_window);
+                        }
+                    } else if (i == 2) { // Notepad
+                        if (!notepad_window || !notepad_window->active) {
+                            notepad_window = gui_create_window("Not Defteri", 200, 80, 480, 360, 0x008E44AD);
+                            gui_notepad_init(notepad_window, "/not.txt");
+                        } else if (notepad_window->minimized) {
+                            gui_restore_window(notepad_window);
+                        } else if (notepad_window == window_list_tail) {
+                            gui_minimize_window(notepad_window);
+                        } else {
+                            gui_bring_to_front(notepad_window);
+                        }
+                    } else if (i == 3) { // Calc
+                        if (!calc_window || !calc_window->active) {
+                            calc_window = gui_create_window("Hesap Makinesi", 250, 85, 240, 290, 0x00E67E22);
+                            gui_calc_init(calc_window);
+                        } else if (calc_window->minimized) {
+                            gui_restore_window(calc_window);
+                        } else if (calc_window == window_list_tail) {
+                            gui_minimize_window(calc_window);
+                        } else {
+                            gui_bring_to_front(calc_window);
+                        }
+                    } else if (i == 4) { // Network
+                        if (!net_window || !net_window->active) {
+                            net_window = gui_create_window("Ag Durumu", 220, 100, 400, 240, 0x002ED573);
+                            gui_net_init(net_window);
+                        } else if (net_window->minimized) {
+                            gui_restore_window(net_window);
+                        } else if (net_window == window_list_tail) {
+                            gui_minimize_window(net_window);
+                        } else {
+                            gui_bring_to_front(net_window);
+                        }
+                    } else if (i == 5) { // SysInfo
+                        if (!sysinfo_window || !sysinfo_window->active) {
+                            sysinfo_window = gui_create_window("Sistem Bilgisi", 180, 90, 420, 260, 0x0016A085);
+                            gui_sysinfo_init(sysinfo_window);
+                        } else if (sysinfo_window->minimized) {
+                            gui_restore_window(sysinfo_window);
+                        } else if (sysinfo_window == window_list_tail) {
+                            gui_minimize_window(sysinfo_window);
+                        } else {
+                            gui_bring_to_front(sysinfo_window);
+                        }
                     }
-                    tab_x += 110;
+                    last_buttons = buttons;
+                    return;
                 }
-                w_tab = w_tab->next;
+            }
+
+            // Hızlı Rst / Off Butonları
+            if (x >= 622 && x <= 662) {
+                outb(0x64, 0xFE); // Reboot
+                last_buttons = buttons;
+                return;
+            }
+            if (x >= 668 && x <= 710) {
+                outw(0x604, 0x2000); // Shutdown
+                last_buttons = buttons;
+                return;
             }
             last_buttons = buttons;
             return;
         }
 
-        // 3. Masaüstü Simgelerine mi tıklandı? (Sol taraf: x < 100, y < 568)
-        if (x < 100) {
-            if (y >= 30 && y <= 80) {
-                window_t *w = gui_create_window("UI Test Paneli", 200, 150, 400, 250, 0x00F39C12);
-                gui_create_label(w, 20, 40, "Merhaba ScratchOS GUI!", 0x002F3542);
-                gui_create_button(w, 20, 80, 120, 30, "Tikla Bana", test_btn_click);
-            }
-            else if (y >= 95 && y <= 145) {
-                if (!term_window || !term_window->active) {
-                    term_window = gui_create_window("Terminal", 100, 80, 520, 360, 0x00000000);
-                    gui_term_init(term_window);
-                } else {
-                    gui_restore_window(term_window);
-                }
-            }
-            else if (y >= 160 && y <= 210) {
-                if (!fm_window || !fm_window->active) {
-                    fm_window = gui_create_window("Dosya Yoneticisi", 180, 80, 480, 340, 0x003498DB);
-                    gui_fm_init(fm_window);
-                } else {
-                    gui_restore_window(fm_window);
-                }
-            }
-            else if (y >= 225 && y <= 275) {
-                if (!net_window || !net_window->active) {
-                    net_window = gui_create_window("Ag Durumu", 240, 130, 400, 240, 0x002ED573);
-                    gui_net_init(net_window);
-                } else {
-                    gui_restore_window(net_window);
-                }
-            }
-            else if (y >= 290 && y <= 340) {
-                if (!notepad_window || !notepad_window->active) {
-                    notepad_window = gui_create_window("Not Defteri", 220, 100, 480, 360, 0x008E44AD);
-                    gui_notepad_init(notepad_window, "/not.txt");
-                } else {
-                    gui_restore_window(notepad_window);
-                }
-            }
-            else if (y >= 355 && y <= 405) {
-                if (!calc_window || !calc_window->active) {
-                    calc_window = gui_create_window("Hesap Makinesi", 260, 100, 240, 290, 0x00E67E22);
-                    gui_calc_init(calc_window);
-                } else {
-                    gui_restore_window(calc_window);
-                }
-            }
-            else if (y >= 420 && y <= 470) {
-                if (!sysinfo_window || !sysinfo_window->active) {
-                    sysinfo_window = gui_create_window("Sistem Bilgisi", 200, 120, 420, 260, 0x0016A085);
-                    gui_sysinfo_init(sysinfo_window);
-                } else {
-                    gui_restore_window(sysinfo_window);
-                }
-            }
-        }
-
-        // 4. Pencerelere mi tıklandı? (En öndekinden ara)
+        // 3. Pencerelere mi tıklandı? (En öndekinden ara)
         window_t *curr = window_list_tail;
         while (curr) {
             if (!curr->minimized && curr->active &&
                 x >= curr->x && x <= curr->x + curr->w &&
                 y >= curr->y && y <= curr->y + curr->h) {
                 
-                // Kapatma butonu (Kırmızı 'x': x + w - 20 .. x + w - 5, y + 5 .. y + 20)
-                if (x >= curr->x + curr->w - 20 && x <= curr->x + curr->w - 5 &&
-                    y >= curr->y + 5 && y <= curr->y + 20) {
+                // Kapatma butonu (Kırmızı 'x': x + w - 22 .. x + w - 6, y + 6 .. y + 22)
+                if (x >= curr->x + curr->w - 22 && x <= curr->x + curr->w - 6 &&
+                    y >= curr->y + 6 && y <= curr->y + 22) {
                     gui_destroy_window(curr);
                     break;
                 }
 
-                // Minimize butonu (Turuncu '-': x + w - 38 .. x + w - 23, y + 5 .. y + 20)
-                if (x >= curr->x + curr->w - 38 && x <= curr->x + curr->w - 23 &&
-                    y >= curr->y + 5 && y <= curr->y + 20) {
+                // Minimize butonu (Sarı '-': x + w - 42 .. x + w - 26, y + 6 .. y + 22)
+                if (x >= curr->x + curr->w - 42 && x <= curr->x + curr->w - 26 &&
+                    y >= curr->y + 6 && y <= curr->y + 22) {
                     gui_minimize_window(curr);
                     break;
                 }
 
                 gui_bring_to_front(curr);
                 
-                // Başlık çubuğundan sürükleme (Drag)
-                if (y <= curr->y + 25) {
+                // Başlık çubuğundan sürükleme (Drag: y <= curr->y + 28)
+                if (y <= curr->y + 28) {
                     dragged_window = curr;
                     drag_off_x = x - curr->x;
                     drag_off_y = y - curr->y;
@@ -927,8 +936,8 @@ void gui_on_mouse_event(int x, int y, int buttons, int scroll) {
     if (dragged_window && (buttons & 1)) {
         dragged_window->x = x - drag_off_x;
         dragged_window->y = y - drag_off_y;
-        if (dragged_window->y < 0) dragged_window->y = 0;
-        if (dragged_window->y > 568 - 30) dragged_window->y = 568 - 30; // Taskbar'a taşmasın
+        if (dragged_window->y < 38) dragged_window->y = 38; // Üst Ada'ya taşmasın
+        if (dragged_window->y > 540 - 28) dragged_window->y = 540 - 28; // Alt Dock'a taşmasın
     }
 
     last_buttons = buttons;
@@ -1090,31 +1099,41 @@ void gui_draw_window(window_t* win) {
     if (!win->active || win->minimized) return;
 
     int is_terminal = (strcmp(win->title, "Terminal") == 0);
+    int is_active = (win == window_list_tail);
 
-    // 0. Gölge Efekti (Daha yumusak)
-    vbe_draw_rect(win->x + 3, win->y + 3, win->w, win->h, 0x002F3640); 
+    // 0. Yumuşak Gölgelendirme (Modern Card Shadow)
+    vbe_draw_rect(win->x + 4, win->y + 4, win->w, win->h, 0x00CBD5E1); 
 
     // 1. Pencere Gövdesi ve Başlık Çubuğu
     if (is_terminal) {
-        vbe_draw_rect(win->x, win->y, win->w, win->h, 0x00121212); // Koyu Siyah Terminal Arka Planı
-        vbe_draw_rect(win->x, win->y, win->w, 25, 0x002C3E50);     // Koyu Başlık Çubuğu
-        vbe_write_at(win->x + 10, win->y + 5, win->title, 0x00ECF0F1); // Beyaz Başlık Yazısı
+        vbe_draw_rect(win->x, win->y, win->w, win->h, 0x000F172A); // Derin Koyu Slate Terminal Arka Planı
+        vbe_draw_rect(win->x, win->y, win->w, 28, 0x001E293B);     // Koyu Başlık
+        // Aktif ise sarı vurgu çizgisi (2px)
+        if (is_active) {
+            vbe_draw_rect(win->x, win->y + 26, win->w, 2, 0x00F59E0B);
+        }
+        vbe_write_at(win->x + 12, win->y + 6, win->title, 0x00F8FAFC); // Beyaz Başlık Yazısı
     } else {
-        vbe_draw_rect(win->x, win->y, win->w, win->h, 0x00F1F2F6);
-        vbe_draw_rect(win->x, win->y, win->w, 25, 0x0074B9FF); 
-        vbe_write_at(win->x + 10, win->y + 5, win->title, 0x002F3542);
+        vbe_draw_rect(win->x, win->y, win->w, win->h, 0x00FFFFFF); // Temiz BEYAZ Gövde
+        vbe_draw_rect(win->x, win->y, win->w, 28, 0x00F8FAFC);     // Açık İpeksi Başlık Çubuğu
+        // Başlık altı ayırıcı çizgi; aktifse parlak sarı, değilse açık gri
+        unsigned int title_sep = is_active ? 0x00F59E0B : 0x00E2E8F0;
+        vbe_draw_rect(win->x, win->y + 26, win->w, 2, title_sep);
+        vbe_write_at(win->x + 12, win->y + 6, win->title, 0x000F172A); // Koyu Başlık Yazısı
     }
     
-    // 2. Minimize Butonu (Turuncu '-')
-    vbe_draw_rect(win->x + win->w - 38, win->y + 5, 15, 15, 0x00FFA502);
-    vbe_draw_rect(win->x + win->w - 35, win->y + 13, 9, 2, 0x00FFFFFF);
+    // 2. Kontrol Butonları (Sağ Üstte Minimalist Pill Butonlar)
+    // Minimize Butonu (Sarı '-')
+    vbe_draw_rect(win->x + win->w - 42, win->y + 6, 16, 16, 0x00FEF3C7); // Açık sarı zemin
+    vbe_draw_rect(win->x + win->w - 42, win->y + 6, 16, 16, 0x00F59E0B); // Sarı sınır/gövde
+    vbe_draw_rect(win->x + win->w - 38, win->y + 13, 8, 2, 0x00FFFFFF);
 
-    // 3. Kapatma Butonu (Kırmızı 'x')
-    vbe_draw_rect(win->x + win->w - 20, win->y + 5, 15, 15, 0x00FF4757);
-    vbe_draw_rect(win->x + win->w - 17, win->y + 8, 9, 9, 0x00FF4757);
+    // Kapatma Butonu (Kırmızı 'x')
+    vbe_draw_rect(win->x + win->w - 22, win->y + 6, 16, 16, 0x00EF4444);
+    vbe_draw_rect(win->x + win->w - 18, win->y + 10, 8, 8, 0x00EF4444);
     
-    // 4. Kenarlıklar (Soft Blue/Gray veya Koyu Kenarlık)
-    unsigned int border_color = is_terminal ? 0x0034495E : 0x002F3542;
+    // 3. İnce Modern Dış Kenarlık
+    unsigned int border_color = is_terminal ? 0x00334155 : 0x00CBD5E1;
     vbe_draw_rect(win->x, win->y, win->w, 1, border_color);
     vbe_draw_rect(win->x, win->y + win->h - 1, win->w, 1, border_color);
     vbe_draw_rect(win->x, win->y, 1, win->h, border_color);
@@ -1538,21 +1557,54 @@ void gui_draw_window(window_t* win) {
 }
 
 void gui_render() {
-    // 1. SkyOS Tarzi Arka Plan (Mavi Gradyan)
-    for (int y = 0; y < 568; y++) {
-        unsigned char b = 180 + (y * 70) / 600;
-        unsigned char g = 120 + (y * 40) / 600;
-        vbe_draw_rect(0, y, 800, 1, (g << 8) | b);
+    // 1. Temiz, Modern Nötr Degrade Masaüstü (Slate to Muted Blue-Gray)
+    for (int y = 0; y < 600; y++) {
+        unsigned char r = 226 - (y * 36) / 600; // 226 -> 190
+        unsigned char g = 232 - (y * 34) / 600; // 232 -> 198
+        unsigned char b = 240 - (y * 30) / 600; // 240 -> 210
+        vbe_draw_rect(0, y, 800, 1, (r << 16) | (g << 8) | b);
     }
-    
-    // 2. Masaüstü Simgeleri (Sol Taraf)
-    gui_draw_icon(20, 30,  "Storage",  0x00ffa502);
-    gui_draw_icon(20, 95,  "Terminal", 0x002f3542);
-    gui_draw_icon(20, 160, "Files",    0x001e90ff);
-    gui_draw_icon(20, 225, "Network",  0x002ed573);
-    gui_draw_icon(20, 290, "Notepad",  0x008e44ad);
-    gui_draw_icon(20, 355, "Calc",     0x00e67e22);
-    gui_draw_icon(20, 420, "SysInfo",  0x0016a085);
+
+    // 2. Üst Ada Paneli (Top Island / Dynamic Pill: x=270, y=8, w=260, h=28)
+    // Gölge
+    vbe_draw_rect(272, 10, 260, 28, 0x00CBD5E1);
+    // Beyaz Kapsül Gövde
+    vbe_draw_rect(270, 8, 260, 28, 0x00FFFFFF);
+    // Üst/Alt İnce Kenarlık
+    vbe_draw_rect(270, 8, 260, 1, 0x00E2E8F0);
+    vbe_draw_rect(270, 35, 260, 1, 0x00CBD5E1);
+    vbe_draw_rect(270, 8, 1, 28, 0x00E2E8F0);
+    vbe_draw_rect(529, 8, 1, 28, 0x00CBD5E1);
+
+    // Canlı Saat (HH:MM:SS) - Sarı vurgulu
+    int h, m, s;
+    rtc_get_time(&h, &m, &s);
+    char time_str[16];
+    time_str[0] = (h / 10) + '0'; time_str[1] = (h % 10) + '0'; time_str[2] = ':';
+    time_str[3] = (m / 10) + '0'; time_str[4] = (m % 10) + '0'; time_str[5] = ':';
+    time_str[6] = (s / 10) + '0'; time_str[7] = (s % 10) + '0'; time_str[8] = '\0';
+    vbe_write_at(285, 14, time_str, 0x000F172A);
+
+    // Ortada Sarı Dikey Ayırıcı Çizgi
+    vbe_draw_rect(365, 14, 2, 16, 0x00F59E0B);
+
+    // Canlı RAM Bilgisi ("Mem: 24MB")
+    unsigned int total_mb = pmm_total_memory_kb() / 1024;
+    unsigned int used_mb = (pmm_used_frames() * 4) / 1024;
+    char ram_txt[32];
+    char rnum[16];
+    strcpy(ram_txt, "Mem: ");
+    calc_int_to_str(used_mb, rnum); fm_strcat(ram_txt, rnum); fm_strcat(ram_txt, "MB");
+    vbe_write_at(380, 14, ram_txt, 0x00D97706); // Koyu sarı/kehribar metin
+
+    // Küçük RAM kullanım barı (sağ taraf)
+    int mini_w = 46;
+    vbe_draw_rect(470, 18, mini_w, 8, 0x00E2E8F0);
+    if (total_mb > 0) {
+        int fill = (used_mb * mini_w) / total_mb;
+        if (fill > mini_w) fill = mini_w;
+        if (fill > 0) vbe_draw_rect(470, 18, fill, 8, 0x00F59E0B);
+    }
     
     // 3. Pencereleri Çiz (Arkadan Öne)
     window_t *curr = window_list_head;
@@ -1563,91 +1615,94 @@ void gui_render() {
         curr = curr->next;
     }
 
-    // 4. Alt Görev Çubuğu (Taskbar) - y=568..600 (32px)
-    vbe_draw_rect(0, 568, 800, 32, 0x001E293B); // Koyu lacivert/gri panel
-    vbe_draw_rect(0, 568, 800, 1, 0x00334155);  // Üst kenarlık vurgusu
+    // 4. Alt Yüzen Dock (Floating Dock: x=80, y=542, w=640, h=46)
+    // Dock Gölgesi
+    vbe_draw_rect(83, 545, 640, 46, 0x0094A3B8);
+    // Dock Beyaz Gövdesi
+    vbe_draw_rect(80, 542, 640, 46, 0x00FFFFFF);
+    // Üstte Şık Sarı Vurgu Çizgisi
+    vbe_draw_rect(80, 542, 640, 2, 0x00F59E0B);
+    // Kenarlıklar
+    vbe_draw_rect(80, 544, 1, 44, 0x00E2E8F0);
+    vbe_draw_rect(719, 544, 1, 44, 0x00CBD5E1);
+    vbe_draw_rect(80, 587, 640, 1, 0x00CBD5E1);
 
-    // [ScratchOS] Başlat Butonu (x=4, y=572, w=95, h=24)
-    unsigned int start_bg = start_menu_open ? 0x002563EB : 0x003B82F6;
-    vbe_draw_rect(4, 572, 95, 24, start_bg);
-    vbe_draw_rect(4, 572, 95, 1, 0x0060A5FA);
-    vbe_draw_rect(4, 595, 95, 1, 0x001D4ED8);
-    vbe_write_at(12, 576, "ScratchOS", 0x00FFFFFF);
+    // Sol Şimşek / ScratchOS Butonu (x=90..136, y=547..583, w=46, h=36)
+    unsigned int bolt_bg = start_menu_open ? 0x00D97706 : 0x00F59E0B;
+    vbe_draw_rect(90, 547, 46, 36, bolt_bg);
+    vbe_draw_rect(90, 547, 46, 1, 0x00FDE68A);
+    vbe_draw_rect(90, 582, 46, 1, 0x00B45309);
+    // Şimşek sembolü [Z/⚡]
+    vbe_write_at(108, 557, "S", 0x00FFFFFF);
 
-    // Açık Pencerelerin Sekmeleri (Taskbar Tabs)
-    int tab_x = 105;
-    curr = window_list_head;
-    while (curr && tab_x < 580) {
-        if (curr->active) {
-            int is_active = (curr == window_list_tail && !curr->minimized);
-            unsigned int tab_bg = is_active ? 0x00475569 : (curr->minimized ? 0x000F172A : 0x00334155);
-            vbe_draw_rect(tab_x, 572, 105, 24, tab_bg);
-            vbe_draw_rect(tab_x, 572, 105, 1, is_active ? 0x0094A3B8 : 0x00475569);
-            vbe_draw_rect(tab_x, 595, 105, 1, 0x000F172A);
+    // İnce Dikey Ayırıcı
+    vbe_draw_rect(148, 549, 1, 32, 0x00E2E8F0);
 
-            // Başlığın ilk 11 karakterini sekmeye yaz
-            char tab_title[13];
-            fm_strncpy(tab_title, curr->title, 12);
-            vbe_write_at(tab_x + 6, 576, tab_title, is_active ? 0x0038BDF8 : (curr->minimized ? 0x0094A3B8 : 0x00E2E8F0));
-            tab_x += 110;
+    // Dock Uygulama İkonları (6 Adet: x=160'tan başlayarak 75px aralıklarla)
+    const char *dock_apps[] = {"Terminal", "Files", "Notepad", "Calc", "Network", "SysInfo"};
+    const unsigned int dock_colors[] = {0x001E293B, 0x003B82F6, 0x008B5CF6, 0x00F59E0B, 0x0010B981, 0x000D9488};
+    window_t *app_windows[] = {term_window, fm_window, notepad_window, calc_window, net_window, sysinfo_window};
+
+    for (int i = 0; i < 6; i++) {
+        int ax = 162 + (i * 75);
+        int ay = 547;
+        
+        // Küçük renkli uygulama ikonu karesi
+        vbe_draw_rect(ax + 24, ay + 3, 20, 18, dock_colors[i]);
+        vbe_draw_rect(ax + 24, ay + 3, 20, 1, 0x00FFFFFF);
+        
+        // İsim etiketi
+        vbe_write_at(ax + 10, ay + 23, (char*)dock_apps[i], 0x001E293B);
+
+        // Açık pencere göstergesi (Altta sarı nokta/çizgi)
+        if (app_windows[i] && app_windows[i]->active) {
+            unsigned int ind_col = (app_windows[i] == window_list_tail && !app_windows[i]->minimized) ? 0x00F59E0B : 0x0094A3B8;
+            vbe_draw_rect(ax + 26, ay + 36, 16, 2, ind_col);
         }
-        curr = curr->next;
     }
 
-    // Sağ Bölüm: RAM Göstergesi ve RTC Saati
-    // RAM bilgisi (x=600..710)
-    unsigned int total_mb = pmm_total_memory_kb() / 1024;
-    unsigned int used_mb = (pmm_used_frames() * 4) / 1024;
-    char ram_txt[32];
-    char rnum[16];
-    strcpy(ram_txt, "RAM: ");
-    calc_int_to_str(used_mb, rnum); fm_strcat(ram_txt, rnum); fm_strcat(ram_txt, "/");
-    calc_int_to_str(total_mb, rnum); fm_strcat(ram_txt, rnum); fm_strcat(ram_txt, "M");
-    vbe_write_at(605, 576, ram_txt, 0x00A5B4FC);
+    // Sağ Dock Kapat / Yeniden Başlat Hızlı İkonları (x=618, 665)
+    vbe_draw_rect(612, 549, 1, 32, 0x00E2E8F0);
+    // Restart butonu
+    vbe_draw_rect(622, 550, 40, 30, 0x00FEF3C7);
+    vbe_draw_rect(622, 550, 40, 1, 0x00F59E0B);
+    vbe_write_at(627, 557, "Rst", 0x00B45309);
+    // Shutdown butonu
+    vbe_draw_rect(668, 550, 42, 30, 0x00FEE2E2);
+    vbe_draw_rect(668, 550, 42, 1, 0x00EF4444);
+    vbe_write_at(673, 557, "Off", 0x00B91C1C);
 
-    // Ayırıcı çizgi
-    vbe_draw_rect(715, 572, 1, 24, 0x00475569);
-
-    // RTC Saati (x=725..795)
-    int h, m, s;
-    rtc_get_time(&h, &m, &s);
-    char time_str[16];
-    time_str[0] = (h / 10) + '0'; time_str[1] = (h % 10) + '0'; time_str[2] = ':';
-    time_str[3] = (m / 10) + '0'; time_str[4] = (m % 10) + '0'; time_str[5] = ':';
-    time_str[6] = (s / 10) + '0'; time_str[7] = (s % 10) + '0'; time_str[8] = '\0';
-    vbe_write_at(728, 576, time_str, 0x0038BDF8);
-
-    // 5. Başlat Menüsü Açık ise Çiz (Start Menu Popup: x=4, y=320, w=170, h=248)
+    // 5. Başlat Menüsü Açık ise Çiz (Start Menu Popup: x=80, y=285, w=200, h=250)
     if (start_menu_open) {
         // Gölge
-        vbe_draw_rect(7, 323, 170, 248, 0x000F172A);
-        // Menü Gövdesi
-        vbe_draw_rect(4, 320, 170, 248, 0x001E293B);
-        vbe_draw_rect(4, 320, 170, 1, 0x0064748B);
-        vbe_draw_rect(4, 567, 170, 1, 0x000F172A);
-        vbe_draw_rect(4, 320, 1, 248, 0x0064748B);
-        vbe_draw_rect(173, 320, 1, 248, 0x000F172A);
+        vbe_draw_rect(83, 288, 200, 250, 0x0094A3B8);
+        // Menü Beyaz Gövdesi
+        vbe_draw_rect(80, 285, 200, 250, 0x00FFFFFF);
+        vbe_draw_rect(80, 285, 200, 2, 0x00F59E0B); // Sarı üst kenarlık
+        vbe_draw_rect(80, 287, 1, 248, 0x00E2E8F0);
+        vbe_draw_rect(279, 287, 1, 248, 0x00CBD5E1);
+        vbe_draw_rect(80, 534, 200, 1, 0x00CBD5E1);
 
         // Menü Başlığı
-        vbe_draw_rect(5, 321, 168, 26, 0x000F172A);
-        vbe_write_at(12, 326, "ScratchOS v0.2", 0x0038BDF8);
+        vbe_draw_rect(81, 287, 198, 26, 0x00FFFBEB); // Çok açık sarı zemin
+        vbe_write_at(92, 292, "ScratchOS Apps", 0x00B45309);
 
         // Menü Öğeleri (8 adet, her biri ~26px)
         const char *menu_items[] = {
-            "1. Terminal",
-            "2. Dosya Yoneticisi",
-            "3. Not Defteri",
-            "4. Sistem Bilgisi",
-            "5. Ag Durumu",
-            "6. Hesap Makinesi",
-            "7. Yeniden Baslat",
-            "8. Sistemi Kapat"
+            "Terminal",
+            "Dosya Yoneticisi",
+            "Not Defteri",
+            "Sistem Bilgisi",
+            "Ag Durumu",
+            "Hesap Makinesi",
+            "Yeniden Baslat",
+            "Sistemi Kapat"
         };
         for (int i = 0; i < 8; i++) {
-            int iy = 350 + i * 27;
-            vbe_draw_rect(5, iy, 168, 26, (i % 2 == 1) ? 0x001E293B : 0x00243248);
-            unsigned int text_col = (i == 6) ? 0x00FBBF24 : ((i == 7) ? 0x00F87171 : 0x00E2E8F0);
-            vbe_write_at(12, iy + 6, (char*)menu_items[i], text_col);
+            int iy = 316 + i * 27;
+            vbe_draw_rect(81, iy, 198, 26, (i % 2 == 1) ? 0x00FFFFFF : 0x00F8FAFC);
+            unsigned int text_col = (i == 6) ? 0x00D97706 : ((i == 7) ? 0x00DC2626 : 0x001E293B);
+            vbe_write_at(92, iy + 6, (char*)menu_items[i], text_col);
         }
     }
 }
