@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": false,
-      "cwd": "/home/yasir/FerkanOS/kernel",
-      "program": "/home/yasir/FerkanOS/kernel/build/Debug/outDebug",
+      "cwd": "${workspaceFolder}/kernel",
+      "program": "${workspaceFolder}/kernel/build/Debug/outDebug",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [

@@ -1,46 +1,25 @@
-# ScratchOS Sistem Güçlendirme Denetimi (Audit)
+# ScratchOS hardening notes
 
-Bu dosya, ScratchOS çekirdeğindeki (kernel) hataları, performans darboğazlarını ve eksiklikleri belgelemektedir. Tespit edilen sorunlar önem derecesine göre sıralanmıştır.
+These notes record concerns from an earlier review. They are a review checklist, not a verified assessment of the current tree. Recheck each item against the implementation before treating it as an open defect or marking it resolved.
 
-## 🔴 Kritik Sorunlar (Sistem Çökmesine/Veri Kaybına Yol Açabilir)
+## Correctness and concurrency
 
-1.  **Bellek ve Disk Erişiminde Yarış Durumu (Race Condition):**
-    - `kmalloc`, `kfree`, `lafs_write`, `lafs_read` gibi fonksiyonlarda **kilitleme (locking/mutex)** mekanizması yok.
-    - Çoklu görev (multitasking) etkinken iki görev aynı anda bellek ayırmaya çalışırsa heap yapısı bozulur ve sistem çöker (Triple Fault).
-    - Aynı durum disk işlemleri için de geçerlidir; ATA kontrolcüsü aynı anda iki isteği işleyemez.
+- **Heap and disk access:** Review synchronization around `kmalloc`, `kfree`, `lafs_write`, and `lafs_read`. Concurrent operations must not corrupt heap metadata or interleave ATA requests.
+- **VFS node ownership:** Check allocations in `lafs_vfs_finddir`. Every allocated `vfs_node_t` needs a defined owner and lifetime to avoid leaks during repeated directory lookups.
+- **Directory entry storage:** Review the shared `static struct vfs_dirent dirent` in `lafs.c`. A second caller must not overwrite results still in use by the first.
+- **Task list updates:** Check whether `create_task` protects changes to `task_list` from scheduler interrupts.
 
-2.  **VFS Katmanında Bellek Sızıntısı (Memory Leak):**
-    - `lafs_vfs_finddir` fonksiyonu her çağrıldığında `kmalloc` ile yeni bir `vfs_node_t` oluşturuyor ancak bu düğümler (node) hiçbir zaman serbest bırakılmıyor (`kfree` çağrılmıyor).
-    - Uzun süreli kullanımda sistem belleği tükenecektir.
+## Performance
 
-3.  **Statik Değişken Kullanımı (Thread-Safety):**
-    - `lafs.c` içindeki `static struct vfs_dirent dirent` yapısı tüm görevler tarafından ortak kullanılıyor. Bir görev dizin okurken diğeri okursa veriler birbirine karışır.
+- **Metadata writes:** Review `save_metadata`. Writing the full inode table for each change may be unnecessary; track modified sectors where practical.
+- **Frame allocation:** Check whether `alloc_frame` restarts its bitmap search at the beginning on every allocation. A search hint could reduce repeated scans.
+- **Disk caching:** Consider a block cache for repeated reads. Measure the workload before choosing cache size or claiming a speedup.
+- **TLB invalidation:** Review invalidation in `paging_map_memory`. Single-page changes may use `invlpg`; broader mapping changes need an appropriate invalidation strategy.
 
-4.  **`create_task` İçinde Yarış Durumu:**
-    - Görev listesine (`task_list`) yeni bir görev eklenirken kesmeler (interrupts) kapatılmıyor. Bu sırada bir zamanlayıcı kesmesi gelirse liste yapısı bozulabilir.
+## Memory management
 
-## 🟡 Performans ve Verimlilik Sorunları (Yavaşlık)
+- **Heap capacity:** Review the fixed heap size and how allocation failure is handled. A growing heap would need coordination with paging and physical memory allocation.
+- **Allocation failures:** Audit callers of `kmalloc` for missing null checks and incomplete cleanup on failure.
+- **Memory routines:** Profile `memcpy` and `memset` before replacing byte-wise implementations. Wider operations need correct alignment and tail handling.
 
-1.  **Aşırı Disk Yazma (Inefficient Metadata Sync):**
-    - `save_metadata` fonksiyonu her dosya oluşturulduğunda veya boyutu değiştiğinde tüm Inode tablosunu (16 sektör) diske yazıyor. Sadece değişen sektörün yazılması gerekir.
-
-2.  **PMM Alokasyon Yavaşlığı:**
-    - `alloc_frame` fonksiyonu her seferinde bitmap'i en baştan tarıyor ($O(n)$). Bellek doldukça boş yer bulmak çok daha uzun sürecektir.
-
-3.  **Disk Önbelleği (Disk Cache) Eksikliği:**
-    - Her dosya okuma/yazma işleminde doğrudan ATA sürücüsüne gidiliyor. Okunan blokların bellekte tutulması (Buffer Cache) performansı 10-100 kat artıracaktır.
-
-4.  **Gereksiz TLB Flush:**
-    - `paging_map_memory` fonksiyonu döngü içindeki her sayfa için değil, sadece sonunda CR3'ü güncelleyerek TLB'yi temizliyor (bu doğru) ancak tek sayfalık güncellemeler için `invlpg` komutu kullanılmıyor.
-
-## 🔵 Tasarım ve Altyapı Eksiklikleri
-
-1.  **Heap Boyutu Sınırı:**
-    - Kernel heap alanı 4MB ile sınırlı. Grafik arayüz ve çoklu uygulama kullanımı için bu miktar çok hızlı dolacaktır. Dinamik olarak genişleyebilen bir heap yapısı (paging desteğiyle) gereklidir.
-2.  **Hata Kontrolü Eksikliği:**
-    - `kmalloc` NULL döndüğünde çoğu fonksiyon bu durumu kontrol etmiyor ve doğrudan NULL üzerinden işlem yapmaya çalışıyor (Kernel Panic).
-3.  **Hızlı String Fonksiyonları:**
-    - `memcpy` ve `memset` gibi fonksiyonlar çok basit (byte-byte) implemente edilmiş. Bunlar `long` veya SIMD (mevcutsa) kullanılarak hızlandırılabilir.
-
----
-**Öneri:** İlk olarak "Kritik" sınıftaki Yarış Durumlarını (Locking) çözmeliyiz. Ardından bellek sızıntılarını gidermeliyiz.
+Start with concurrency, ownership, and allocation failure handling. Performance changes should follow measurements and preserve correctness.
