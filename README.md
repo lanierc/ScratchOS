@@ -10,6 +10,10 @@ ScratchOS is a small 32-bit x86 operating system written in C and assembly. It h
 
 This is a work in progress. QEMU is the development target; support for physical hardware depends on the drivers available in the tree.
 
+## Documentation
+
+Read the [documentation](docs/README.md) for build instructions, kernel architecture, user program development, and debugging.
+
 ## Build and run
 
 You need GCC with 32-bit support, GNU binutils, NASM, Make, Python 3, and QEMU. ISO builds also need GRUB and xorriso. On Debian or Ubuntu, the relevant packages are:
