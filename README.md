@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="ScratchOS logo" width="220" />
+</p>
+
 # ScratchOS
 
 ScratchOS is a small 32-bit x86 operating system written in C and assembly. It has a monolithic kernel, a command-line shell called lash, and a framebuffer desktop. The project explores booting, memory management, drivers, filesystems, networking, and running programs in user mode.
