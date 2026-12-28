@@ -2,7 +2,7 @@
 
 Bu dosya, ScratchOS çekirdeğindeki (kernel) hataları, performans darboğazlarını ve eksiklikleri belgelemektedir. Tespit edilen sorunlar önem derecesine göre sıralanmıştır.
 
-## 🔴 Kritik Sorunlar (Sistem Çökmesine/Veri Kaybına Yol Açabilir)
+## Kritik Sorunlar (Sistem Çökmesine/Veri Kaybına Yol Açabilir)
 
 1.  **Bellek ve Disk Erişiminde Yarış Durumu (Race Condition):**
     - `kmalloc`, `kfree`, `lafs_write`, `lafs_read` gibi fonksiyonlarda **kilitleme (locking/mutex)** mekanizması yok.
@@ -19,7 +19,7 @@ Bu dosya, ScratchOS çekirdeğindeki (kernel) hataları, performans darboğazlar
 4.  **`create_task` İçinde Yarış Durumu:**
     - Görev listesine (`task_list`) yeni bir görev eklenirken kesmeler (interrupts) kapatılmıyor. Bu sırada bir zamanlayıcı kesmesi gelirse liste yapısı bozulabilir.
 
-## 🟡 Performans ve Verimlilik Sorunları (Yavaşlık)
+## Performans ve Verimlilik Sorunları (Yavaşlık)
 
 1.  **Aşırı Disk Yazma (Inefficient Metadata Sync):**
     - `save_metadata` fonksiyonu her dosya oluşturulduğunda veya boyutu değiştiğinde tüm Inode tablosunu (16 sektör) diske yazıyor. Sadece değişen sektörün yazılması gerekir.
@@ -33,7 +33,7 @@ Bu dosya, ScratchOS çekirdeğindeki (kernel) hataları, performans darboğazlar
 4.  **Gereksiz TLB Flush:**
     - `paging_map_memory` fonksiyonu döngü içindeki her sayfa için değil, sadece sonunda CR3'ü güncelleyerek TLB'yi temizliyor (bu doğru) ancak tek sayfalık güncellemeler için `invlpg` komutu kullanılmıyor.
 
-## 🔵 Tasarım ve Altyapı Eksiklikleri
+## Tasarım ve Altyapı Eksiklikleri
 
 1.  **Heap Boyutu Sınırı:**
     - Kernel heap alanı 4MB ile sınırlı. Grafik arayüz ve çoklu uygulama kullanımı için bu miktar çok hızlı dolacaktır. Dinamik olarak genişleyebilen bir heap yapısı (paging desteğiyle) gereklidir.
